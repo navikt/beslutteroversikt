@@ -21,7 +21,7 @@ const createPendingFetchState = <Data>(): FetchState<Data> => ({
 	httpCode: -1
 });
 
-const createFinishedFetchState = <Data = {}>(
+const createFinishedFetchState = <Data = unknown>(
 	data: Data | null,
 	error: unknown,
 	httpCode: number
@@ -32,7 +32,7 @@ const createFinishedFetchState = <Data = {}>(
 	httpCode
 });
 
-const useFetch = <Data = {}, FetchParams = unknown>(
+const useFetch = <Data = unknown, FetchParams = unknown>(
 	createFetchInfo: (fetchParams: FetchParams) => FetchInfo
 ): Fetch<Data, FetchParams> => {
 	const [fetchState, setFetchState] = useState<FetchState<Data>>(createInitialFetchState<Data>());

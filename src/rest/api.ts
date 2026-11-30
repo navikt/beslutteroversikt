@@ -74,7 +74,7 @@ export const lagBliBeslutterFetchInfo = (vedtakId: number): FetchInfo => ({
 
 export function sendEventTilVedtaksstotte(event: FrontendEvent) {
 	const url = `${VEILARBVEDTAKSSTOTTE_API}/logger/event`;
-	const config = {
+	const config: RequestInit = {
 		method: 'post',
 		credentials: 'same-origin',
 		headers: {
@@ -84,7 +84,6 @@ export function sendEventTilVedtaksstotte(event: FrontendEvent) {
 		body: JSON.stringify(event)
 	};
 
-	// @ts-ignore
 	return fetch(url, config);
 }
 
