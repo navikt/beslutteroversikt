@@ -51,7 +51,7 @@ export const SokSync = () => {
 		const sok = lagBeslutterOversiktSok(filters, fetchPage, pageSize, seeAll, orderByDirection, orderByField);
 		brukereFetcher.fetch({ sok });
 		logSokMetrikker(sok, fetchPage);
-		// eslint-disable-next-line react-hooks/exhaustive-deps
+		// oxlint-disable-next-line react/exhaustive-deps
 	}, [filters, currentPage, orderByDirection, orderByField, seeAll]);
 
 	useEffect(() => {
@@ -60,7 +60,7 @@ export const SokSync = () => {
 			const totalPages = Math.max(1, Math.ceil(totaltAntallBrukere / pageSize));
 			setTotalPages(totalPages);
 		}
-		// eslint-disable-next-line react-hooks/exhaustive-deps
+		// oxlint-disable-next-line react/exhaustive-deps
 	}, [brukereFetcher]);
 
 	return null;

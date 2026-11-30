@@ -13,7 +13,7 @@ if (env.isLocal) {
 		const { worker } = await import('./mock/index');
 		await worker.start({ serviceWorker: { url: `${import.meta.env.BASE_URL}mockServiceWorker.js` } });
 	} catch (e) {
-		// eslint-disable-next-line no-console
+		// oxlint-disable-next-line no-console
 		console.error('MSW - failed to start', e);
 	}
 }
