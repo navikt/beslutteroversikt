@@ -6,8 +6,7 @@ import { StatusDropdown } from '../filters/status-dropdown/status-dropdown';
 import { BrukerFilter } from '../filters/bruker-filter/bruker-filter';
 
 export function PaginationBar() {
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars
-	const { currentPage, totalPages, seeAll, setCurrentPage, pageSize } = useSokStore();
+	const { currentPage, totalPages, setCurrentPage, pageSize } = useSokStore();
 	const { brukereFetcher } = useDataFetcherStore();
 
 	const fraBruker = (currentPage - 1) * pageSize + 1;
