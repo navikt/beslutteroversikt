@@ -10,13 +10,33 @@ const origin = 'http://localhost';
 const bruker = alleBrukere[0];
 const originalBruker = { ...bruker };
 const endpoint = `${origin}${VEILARBVEDTAKSSTOTTE_API}/beslutter/bliBeslutter`;
+const enheterEndpoint = `${origin}${VEILARBVEDTAKSSTOTTE_API}/beslutteroversikt/enheter`;
+const opprinneligeEnhetsvalg = enheter.slice(1, 3).map(enhet => enhet.enhetId);
+
+const putEnheter = (body: unknown) =>
+	getResponse(
+		veilarbvedtaksstotteHandlers,
+		new Request(enheterEndpoint, {
+			method: 'PUT',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify(body)
+		})
+	);
+
+const hentValgteEnheter = async () => {
+	const response = await getResponse(veilarbvedtaksstotteHandlers, new Request(enheterEndpoint));
+	assert(response, 'Expected the enheter handler to return a response');
+	return (await response.json()).valgteEnheter;
+};
 
 beforeAll(() => {
 	vi.stubGlobal('location', new URL(origin));
 });
 
-afterEach(() => {
+afterEach(async () => {
 	Object.assign(bruker, originalBruker);
+	const response = await putEnheter({ enheter: opprinneligeEnhetsvalg });
+	expect(response?.status).toBe(200);
 });
 
 afterAll(() => {
@@ -24,7 +44,7 @@ afterAll(() => {
 });
 
 describe('enheter endpoint', () => {
-	it('returns all units and non-empty subsets for drafts and selected units', async () => {
+	it('returns disjoint unit lists whose union is the full dataset', async () => {
 		const response = await getResponse(
 			veilarbvedtaksstotteHandlers,
 			new Request(`${origin}${VEILARBVEDTAKSSTOTTE_API}/beslutteroversikt/enheter`)
@@ -41,19 +61,74 @@ describe('enheter endpoint', () => {
 				valgteEnheter: expect.any(Array)
 			})
 		);
-		expect(data.alleEnheter).toEqual(enheter);
 		expect(data.enheterMedUtkast.length).toBeGreaterThan(0);
 		expect(data.valgteEnheter.length).toBeGreaterThan(0);
-		expect(
-			data.enheterMedUtkast.every((enhet: (typeof enheter)[number]) =>
-				data.alleEnheter.some((alleEnhet: (typeof enheter)[number]) => alleEnhet.enhetId === enhet.enhetId)
-			)
-		).toBe(true);
-		expect(
-			data.valgteEnheter.every((enhet: (typeof enheter)[number]) =>
-				data.alleEnheter.some((alleEnhet: (typeof enheter)[number]) => alleEnhet.enhetId === enhet.enhetId)
-			)
-		).toBe(true);
+		expect(data.valgteEnheter).toEqual(enheter.slice(1, 3));
+
+		const alleEnhetIder = data.alleEnheter.map((enhet: (typeof enheter)[number]) => enhet.enhetId);
+		const utkastEnhetIder = data.enheterMedUtkast.map((enhet: (typeof enheter)[number]) => enhet.enhetId);
+		const valgteEnhetIder = data.valgteEnheter.map((enhet: (typeof enheter)[number]) => enhet.enhetId);
+		const alleListedeEnhetIder = [...alleEnhetIder, ...utkastEnhetIder, ...valgteEnhetIder];
+
+		expect(new Set(alleListedeEnhetIder).size).toBe(alleListedeEnhetIder.length);
+		expect(alleListedeEnhetIder.sort((a, b) => a.localeCompare(b))).toEqual(
+			enheter.map(enhet => enhet.enhetId).sort((a, b) => a.localeCompare(b))
+		);
+	});
+
+	it('stores selected units and returns their full objects on the next GET', async () => {
+		const valgteEnheter = [enheter[0], enheter[3]];
+		const putResponse = await putEnheter({ enheter: valgteEnheter.map(enhet => enhet.enhetId) });
+
+		expect(putResponse?.status).toBe(200);
+		expect(await putResponse?.text()).toBe('');
+		expect(await hentValgteEnheter()).toEqual(valgteEnheter);
+	});
+
+	it('clears selected units when an empty list is sent', async () => {
+		const response = await putEnheter({ enheter: [] });
+
+		expect(response?.status).toBe(200);
+		expect(await response?.text()).toBe('');
+		expect(await hentValgteEnheter()).toEqual([]);
+	});
+
+	it.each([{}, { enheter: null }])('defaults to no selected units for %o', async body => {
+		const response = await putEnheter(body);
+
+		expect(response?.status).toBe(200);
+		expect(await response?.text()).toBe('');
+		expect(await hentValgteEnheter()).toEqual([]);
+	});
+
+	it('rejects null list elements without changing the saved selection', async () => {
+		const eksisterendeValg = [enheter[0].enhetId];
+		await putEnheter({ enheter: eksisterendeValg });
+
+		const response = await putEnheter({ enheter: [enheter[1].enhetId, null] });
+
+		expect(response?.status).toBe(400);
+		expect(await hentValgteEnheter()).toEqual([enheter[0]]);
+	});
+
+	it('rejects non-string list elements without changing the saved selection', async () => {
+		const eksisterendeValg = [enheter[0].enhetId];
+		await putEnheter({ enheter: eksisterendeValg });
+
+		const response = await putEnheter({ enheter: [enheter[1].enhetId, 42] });
+
+		expect(response?.status).toBe(400);
+		expect(await hentValgteEnheter()).toEqual([enheter[0]]);
+	});
+
+	it('preserves leading zeroes in selected unit IDs', async () => {
+		const enhetMedLedendeNull = enheter.find(enhet => enhet.enhetId.startsWith('0'));
+		assert(enhetMedLedendeNull, 'Expected a unit ID with a leading zero');
+
+		const response = await putEnheter({ enheter: [enhetMedLedendeNull.enhetId] });
+
+		expect(response?.status).toBe(200);
+		expect(await hentValgteEnheter()).toEqual([enhetMedLedendeNull]);
 	});
 });
 

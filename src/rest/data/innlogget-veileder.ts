@@ -9,6 +9,10 @@ export interface BeslutteroversiktEnhetsvalgResponse {
 	valgteEnheter: Enhet[];
 }
 
+export interface LagreEnhetsvalgRequest {
+	enheter: string[];
+}
+
 export interface InnloggetVeileder {
 	fornavn: string;
 	etternavn: string;
