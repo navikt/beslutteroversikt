@@ -57,13 +57,14 @@ export const UserTableRow = ({ bruker }: Props) => {
 					vedtakId={vedtakId}
 					veilederIdent={veilederIdent}
 					onBeslutterRegistrert={oppdaterBeslutter}
+					erMaskert={erMaskert}
 				/>
 			</Table.DataCell>
 			<Table.DataCell className="celle-med-tekst">
 				<span>{formatDateStrWithMonthName(statusEndret)}</span>&nbsp;
 				<span>{formatTimeStr(statusEndret)}</span>
 			</Table.DataCell>
-			<Table.DataCell className="celle-med-tekst">{beslutterNavn ?? '-'}</Table.DataCell>
+			<Table.DataCell className="celle-med-tekst">{beslutterNavn ?? '–'}</Table.DataCell>
 			<Table.DataCell className="celle-med-tekst">{veilederNavn}</Table.DataCell>
 			<Table.DataCell className="celle-med-tekst">{brukerOppfolgingsenhetNavn}</Table.DataCell>
 			<Table.DataCell className="celle-med-tekst">

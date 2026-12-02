@@ -13,9 +13,10 @@ interface Props {
 	vedtakId: number;
 	veilederIdent: string;
 	onBeslutterRegistrert: (vedtakId: number) => void;
+	erMaskert: boolean;
 }
 
-export const UtkastStatusData = ({ status, vedtakId, veilederIdent, onBeslutterRegistrert }: Props) => {
+export const UtkastStatusData = ({ status, vedtakId, veilederIdent, onBeslutterRegistrert, erMaskert }: Props) => {
 	const { unleashFeaturetoggleFetcher, innloggetVeilederFetcher } = useDataFetcherStore();
 	const visBliKvalitetssikrerKnapp = Boolean(unleashFeaturetoggleFetcher.data?.[KVALITETSSIKRERROLLE_TOGGLE]);
 	const innloggetVeilederIdent = innloggetVeilederFetcher.data?.ident;
@@ -40,7 +41,7 @@ export const UtkastStatusData = ({ status, vedtakId, veilederIdent, onBeslutterR
 
 	return (
 		<span className="status">
-			{visBliKvalitetssikrerKnapp && kanBliKvalitetssikrer ? (
+			{visBliKvalitetssikrerKnapp && !erMaskert && kanBliKvalitetssikrer ? (
 				<Button
 					size="small"
 					icon={<PersonPlusIcon />}
