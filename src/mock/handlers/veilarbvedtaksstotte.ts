@@ -6,7 +6,13 @@ import { lagBrukere } from '../data/brukere';
 import { enheter } from '../data/enheter';
 
 export const veilarbvedtaksstotteHandlers: RequestHandler[] = [
-	http.get(`${VEILARBVEDTAKSSTOTTE_API}/beslutteroversikt/enheter`, () => HttpResponse.json(enheter)),
+	http.get(`${VEILARBVEDTAKSSTOTTE_API}/beslutteroversikt/enheter`, () =>
+		HttpResponse.json({
+			alleEnheter: enheter,
+			enheterMedUtkast: enheter.slice(0, 3),
+			valgteEnheter: enheter.slice(1, 3)
+		})
+	),
 	http.post(`${VEILARBVEDTAKSSTOTTE_API}/beslutter/bliBeslutter`, ({ request }) => {
 		const vedtakId = Number(new URL(request.url).searchParams.get('vedtakId'));
 

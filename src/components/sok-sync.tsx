@@ -31,11 +31,24 @@ function logSokMetrikker(sok: BeslutteroversiktSok, currentPage: number): void {
 
 export const SokSync = () => {
 	const { brukereFetcher } = useDataFetcherStore();
-	const { filters, currentPage, pageSize, orderByDirection, orderByField, seeAll, setTotalPages, setCurrentPage } =
-		useSokStore();
+	const {
+		filters,
+		currentPage,
+		pageSize,
+		orderByDirection,
+		orderByField,
+		seeAll,
+		sokErKlar,
+		setTotalPages,
+		setCurrentPage
+	} = useSokStore();
 	const previousFiltersRef = useRef(filters);
 
 	useEffect(() => {
+		if (!sokErKlar) {
+			return;
+		}
+
 		const previousFilters = previousFiltersRef.current;
 		previousFiltersRef.current = filters;
 		const filtersChanged = previousFilters !== filters;
@@ -52,7 +65,7 @@ export const SokSync = () => {
 		brukereFetcher.fetch({ sok });
 		logSokMetrikker(sok, fetchPage);
 		// oxlint-disable-next-line react/exhaustive-deps
-	}, [filters, currentPage, orderByDirection, orderByField, seeAll]);
+	}, [filters, currentPage, orderByDirection, orderByField, seeAll, sokErKlar]);
 
 	useEffect(() => {
 		if (hasFinishedWithData(brukereFetcher)) {

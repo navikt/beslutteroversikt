@@ -3,6 +3,7 @@ import { getResponse } from 'msw';
 import { VEILARBVEDTAKSSTOTTE_API } from '../../rest/api';
 import { UtkastStatus } from '../../rest/data/bruker';
 import { innloggetVeileder } from '../data/innlogget-veileder';
+import { enheter } from '../data/enheter';
 import { alleBrukere, veilarbvedtaksstotteHandlers } from './veilarbvedtaksstotte';
 
 const origin = 'http://localhost';
@@ -20,6 +21,40 @@ afterEach(() => {
 
 afterAll(() => {
 	vi.unstubAllGlobals();
+});
+
+describe('enheter endpoint', () => {
+	it('returns all units and non-empty subsets for drafts and selected units', async () => {
+		const response = await getResponse(
+			veilarbvedtaksstotteHandlers,
+			new Request(`${origin}${VEILARBVEDTAKSSTOTTE_API}/beslutteroversikt/enheter`)
+		);
+
+		assert(response, 'Expected the enheter handler to return a response');
+		expect(response.status).toBe(200);
+
+		const data = await response.json();
+		expect(data).toEqual(
+			expect.objectContaining({
+				alleEnheter: expect.any(Array),
+				enheterMedUtkast: expect.any(Array),
+				valgteEnheter: expect.any(Array)
+			})
+		);
+		expect(data.alleEnheter).toEqual(enheter);
+		expect(data.enheterMedUtkast.length).toBeGreaterThan(0);
+		expect(data.valgteEnheter.length).toBeGreaterThan(0);
+		expect(
+			data.enheterMedUtkast.every((enhet: (typeof enheter)[number]) =>
+				data.alleEnheter.some((alleEnhet: (typeof enheter)[number]) => alleEnhet.enhetId === enhet.enhetId)
+			)
+		).toBe(true);
+		expect(
+			data.valgteEnheter.every((enhet: (typeof enheter)[number]) =>
+				data.alleEnheter.some((alleEnhet: (typeof enheter)[number]) => alleEnhet.enhetId === enhet.enhetId)
+			)
+		).toBe(true);
+	});
 });
 
 describe('bliBeslutter tests', () => {
