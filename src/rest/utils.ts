@@ -50,7 +50,7 @@ export const hasFinishedWithData = (fetch: FetchState): boolean => {
 };
 
 export const hasFailed = (fetch: FetchState): boolean => {
-	return fetch.error != null || fetch.httpCode >= 400;
+	return fetch.error != null || (hasFinished(fetch) && (fetch.httpCode < 200 || fetch.httpCode >= 300));
 };
 
 export const hasData = (fetch: FetchState): boolean => {
