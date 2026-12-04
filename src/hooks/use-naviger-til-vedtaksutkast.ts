@@ -13,11 +13,14 @@ export const useNavigerTilVedtaksutkast = () => {
 			}
 
 			const { hostname } = window.location;
-			const basePath = hostname.includes('ansatt.dev.nav.no')
-				? 'https://veilarbpersonflate.ansatt.dev.nav.no'
-				: env.isDevelopment || env.isLocal
-					? 'https://veilarbpersonflate.intern.dev.nav.no'
-					: 'https://veilarbpersonflate.intern.nav.no';
+			let basePath: string;
+			if (hostname.includes('ansatt.dev.nav.no')) {
+				basePath = 'https://veilarbpersonflate.ansatt.dev.nav.no';
+			} else if (env.isDevelopment || env.isLocal) {
+				basePath = 'https://veilarbpersonflate.intern.dev.nav.no';
+			} else {
+				basePath = 'https://veilarbpersonflate.intern.nav.no';
+			}
 			const url = `${basePath}/vedtaksstotte/utkast`;
 
 			if (apne) {
