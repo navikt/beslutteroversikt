@@ -17,9 +17,8 @@ export const UserTableBody = () => {
 				<LasterInnholdRad />
 			) : (
 				<>
-					{brukere.map((bruker, index) => (
-						// Bruker index som key fordi maskerte brukarar har fnr="" og vi ikkje har noko anna unik info på brukar
-						<UserTableRow bruker={bruker} key={index} />
+					{brukere.map(bruker => (
+						<UserTableRow bruker={bruker} key={bruker.vedtakId} />
 					))}
 
 					{brukere.length === 0 && <FantIngenBrukereAlertRad />}
