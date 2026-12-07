@@ -55,6 +55,7 @@ export const UserTableRow = ({ bruker }: Props) => {
 				<UtkastStatusData
 					status={status}
 					vedtakId={vedtakId}
+					fnr={brukerFnr}
 					veilederIdent={veilederIdent}
 					onBeslutterRegistrert={oppdaterBeslutter}
 					erMaskert={erMaskert}

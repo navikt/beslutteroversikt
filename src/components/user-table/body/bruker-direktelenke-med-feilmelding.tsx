@@ -4,10 +4,7 @@ import { BodyShort, Button, Popover } from '@navikt/ds-react';
 import { ExclamationmarkTriangleIcon } from '@navikt/aksel-icons';
 import { useEventListener } from '../../../hooks/use-event-listener';
 import { vedKlikkUtenfor } from '../../../utils';
-import { lagSettBrukerIKontekstFetchInfo } from '../../../rest/api';
-import { FetchState, hasFailed } from '../../../rest/utils';
-import useFetch from '../../../rest/use-fetch';
-import env from '../../../utils/environment';
+import { useNavigerTilVedtaksutkast } from '../../../hooks/use-naviger-til-vedtaksutkast';
 
 interface Props {
 	fnr: string;
@@ -19,47 +16,21 @@ export const BrukerDirektelenkeMedFeilmelding = ({ fnr, knappTekst }: Props) => 
 	const [knappeEl, setKnappeEl] = useState<HTMLButtonElement | null>(null);
 	const popoverRef = useRef<HTMLDivElement>(null);
 
-	const settBrukerIKontekstFetcher = useFetch<void, string>(lagSettBrukerIKontekstFetchInfo);
-
-	const finnBasePath = (): string => {
-		const { hostname } = window.location;
-		if (hostname.includes('ansatt.dev.nav.no')) {
-			return 'https://veilarbpersonflate.ansatt.dev.nav.no';
-		}
-		if (env.isDevelopment || env.isLocal) {
-			return 'https://veilarbpersonflate.intern.dev.nav.no';
-		}
-
-		return 'https://veilarbpersonflate.intern.nav.no';
-	};
-
-	const lagOppfolgingsvedtakDyplenke = () => {
-		const basePath = finnBasePath();
-		const oppfolgingsvedtakSide = '/vedtaksstotte/utkast';
-
-		return `${basePath}${oppfolgingsvedtakSide}`;
-	};
+	const { naviger, status, harFeilet, reset } = useNavigerTilVedtaksutkast();
 
 	const handleClick = (e: MouseEvent<HTMLButtonElement>) => {
-		if (hasFailed(settBrukerIKontekstFetcher)) {
+		if (harFeilet) {
 			setPopoverErApen(!popoverErApen);
 		} else {
-			settBrukerIKontekstFetcher.fetch(fnr, (state: FetchState) => {
-				if (!hasFailed(state)) {
-					if (e.ctrlKey || e.metaKey) {
-						window.open(lagOppfolgingsvedtakDyplenke(), '_blank', 'noopener,noreferrer');
-					} else {
-						window.location.href = lagOppfolgingsvedtakDyplenke();
-					}
-				}
-			});
+			const apneINyFane = e.ctrlKey || e.metaKey;
+			naviger(fnr, apneINyFane ? url => window.open(url, '_blank', 'noopener,noreferrer') : undefined);
 		}
 	};
 
 	useEventListener('mousedown', e =>
 		vedKlikkUtenfor([{ current: knappeEl }, popoverRef], e.target as Node | null, () => {
-			if (hasFailed(settBrukerIKontekstFetcher)) {
-				settBrukerIKontekstFetcher.reset();
+			if (harFeilet) {
+				reset();
 			}
 		})
 	);
@@ -69,14 +40,14 @@ export const BrukerDirektelenkeMedFeilmelding = ({ fnr, knappTekst }: Props) => 
 			<Button
 				size="small"
 				variant="tertiary"
-				data-color={hasFailed(settBrukerIKontekstFetcher) ? 'neutral' : 'accent'}
-				icon={hasFailed(settBrukerIKontekstFetcher) ? <ExclamationmarkTriangleIcon /> : undefined}
-				loading={settBrukerIKontekstFetcher.status === 'PENDING'}
+				data-color={harFeilet ? 'neutral' : 'accent'}
+				icon={harFeilet ? <ExclamationmarkTriangleIcon /> : undefined}
+				loading={status === 'PENDING'}
 				ref={setKnappeEl}
 				onClick={handleClick}
 				aria-expanded={popoverErApen}
 				aria-label={
-					hasFailed(settBrukerIKontekstFetcher)
+					harFeilet
 						? `Kunne ikke åpne bruker ${knappTekst}. Fikk ikke kontakt med baksystemet. Prøv å laste siden på nytt eller åpne aktivitetsplanen og søk opp personen.`
 						: undefined
 				}
