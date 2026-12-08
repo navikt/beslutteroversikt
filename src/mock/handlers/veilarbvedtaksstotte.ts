@@ -8,6 +8,20 @@ import { enheter } from '../data/enheter';
 let valgteEnheterIds = enheter.slice(1, 3).map(enhet => enhet.enhetId);
 
 export const veilarbvedtaksstotteHandlers: RequestHandler[] = [
+	http.post(`${VEILARBVEDTAKSSTOTTE_API}/v1/tilgang/enkelttilgang`, async ({ request }) => {
+		const body: unknown = await request.json();
+		if (
+			!body ||
+			typeof body !== 'object' ||
+			!('brukerId' in body) ||
+			typeof body.brukerId !== 'string' ||
+			!body.brukerId
+		) {
+			return HttpResponse.json({ message: 'Invalid brukerId' }, { status: 400 });
+		}
+
+		return new HttpResponse(null, { status: 200 });
+	}),
 	http.get(`${VEILARBVEDTAKSSTOTTE_API}/beslutteroversikt/enheter`, () => {
 		const valgteEnheter = valgteEnheterIds
 			.map(enhetId => enheter.find(enhet => enhet.enhetId === enhetId))
