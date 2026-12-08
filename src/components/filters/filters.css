@@ -3,3 +3,11 @@
 	align-items: center;
 	gap: 0.5rem;
 }
+
+.enhetsvelger__body {
+	padding-top: var(--ax-space-8);
+}
+
+.enhetsvelger__footer {
+	width: 100%;
+}

@@ -2,5 +2,7 @@
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
-	padding: var(--ax-space-24) var(--ax-space-32) var(--ax-space-12);
+	flex-wrap: wrap;
+	gap: var(--ax-space-16);
+	padding: var(--ax-space-16) var(--ax-space-32) var(--ax-space-12);
 }

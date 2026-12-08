@@ -5,8 +5,47 @@ import { innloggetVeileder } from '../data/innlogget-veileder';
 import { lagBrukere } from '../data/brukere';
 import { enheter } from '../data/enheter';
 
+let valgteEnheterIds = enheter.slice(1, 3).map(enhet => enhet.enhetId);
+
 export const veilarbvedtaksstotteHandlers: RequestHandler[] = [
-	http.get(`${VEILARBVEDTAKSSTOTTE_API}/beslutteroversikt/enheter`, () => HttpResponse.json(enheter)),
+	http.get(`${VEILARBVEDTAKSSTOTTE_API}/beslutteroversikt/enheter`, () => {
+		const valgteEnheter = valgteEnheterIds
+			.map(enhetId => enheter.find(enhet => enhet.enhetId === enhetId))
+			.filter(enhet => enhet !== undefined);
+		const valgteEnhetIder = new Set(valgteEnheter.map(enhet => enhet.enhetId));
+		const enheterMedUtkast = enheter.slice(0, 3).filter(enhet => !valgteEnhetIder.has(enhet.enhetId));
+		const enhetIderMedUtkast = new Set(enheterMedUtkast.map(enhet => enhet.enhetId));
+		const alleEnheter = enheter.filter(
+			enhet => !valgteEnhetIder.has(enhet.enhetId) && !enhetIderMedUtkast.has(enhet.enhetId)
+		);
+
+		return HttpResponse.json({ alleEnheter, enheterMedUtkast, valgteEnheter });
+	}),
+	http.put(`${VEILARBVEDTAKSSTOTTE_API}/beslutteroversikt/enheter`, async ({ request }) => {
+		let body: unknown;
+		try {
+			body = await request.json();
+		} catch {
+			return HttpResponse.json({ message: 'Invalid request body' }, { status: 400 });
+		}
+
+		if (body === null || typeof body !== 'object' || Array.isArray(body)) {
+			return HttpResponse.json({ message: 'Invalid request body' }, { status: 400 });
+		}
+
+		const requestedEnheter = (body as { enheter?: unknown }).enheter;
+		if (
+			!Array.isArray(requestedEnheter) ||
+			!requestedEnheter.every(
+				enhetId => typeof enhetId === 'string' && enheter.some(enhet => enhet.enhetId === enhetId)
+			)
+		) {
+			return HttpResponse.json({ message: 'Invalid enheter' }, { status: 400 });
+		}
+
+		valgteEnheterIds = requestedEnheter;
+		return new HttpResponse(null, { status: 200 });
+	}),
 	http.post(`${VEILARBVEDTAKSSTOTTE_API}/beslutter/bliBeslutter`, ({ request }) => {
 		const vedtakId = Number(new URL(request.url).searchParams.get('vedtakId'));
 

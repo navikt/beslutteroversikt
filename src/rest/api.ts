@@ -1,6 +1,7 @@
 import { FetchInfo } from './utils';
 import { OrNothing } from '../utils/types/ornothing';
 import { UtkastStatus } from './data/bruker';
+import type { LagreEnhetsvalgRequest } from './data/innlogget-veileder';
 import { FrontendEvent } from '../utils/logger';
 
 export const VEILARBVEDTAKSSTOTTE_API = '/veilarbvedtaksstotte/api';
@@ -64,6 +65,16 @@ export const lagHentEnheterMedUtkastFetchInfo = (): FetchInfo => ({
 	credentials: 'same-origin',
 	method: 'GET',
 	url: `${VEILARBVEDTAKSSTOTTE_API}/beslutteroversikt/enheter`
+});
+
+export const lagLagreEnhetsvalgFetchInfo = (request: LagreEnhetsvalgRequest): FetchInfo => ({
+	url: `${VEILARBVEDTAKSSTOTTE_API}/beslutteroversikt/enheter`,
+	method: 'PUT',
+	credentials: 'same-origin',
+	headers: {
+		'Content-Type': 'application/json'
+	},
+	body: JSON.stringify(request)
 });
 
 export const lagBliBeslutterFetchInfo = (vedtakId: number): FetchInfo => ({

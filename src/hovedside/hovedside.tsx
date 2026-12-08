@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { Theme } from '@navikt/ds-react';
 import { Header } from '../components/header/header';
+import { BrukerFilter } from '../components/filters/bruker-filter/bruker-filter';
+import { StatusDropdown } from '../components/filters/status-dropdown/status-dropdown';
+import { Enhetsvelger } from '../components/filters/enhetsvelger';
 import { PaginationBar } from '../components/pagination-bar/pagination-bar';
 import { DARKMODE_TOGGLE, KVALITETSSIKRERROLLE_TOGGLE } from '../rest/obo-unleash';
 import { UserTable } from '../components/user-table/user-table';
@@ -21,8 +24,14 @@ export const Hovedside = () => {
 					isDarkMode={isDarkMode}
 					onDarkModeChange={setIsDarkMode}
 					showDarkModeToggle={showDarkModeToggle}
-					showEnhetsvelger={showEnhetsvelger}
 				/>
+				<section aria-label="Filter og innstillinger" className="hovedside__filterlinje">
+					<div className="hovedside__filtergruppe">
+						<BrukerFilter />
+						<StatusDropdown />
+					</div>
+					{showEnhetsvelger && <Enhetsvelger />}
+				</section>
 				<PaginationBar />
 				<UserTable />
 			</main>

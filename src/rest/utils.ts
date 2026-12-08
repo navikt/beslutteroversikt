@@ -11,6 +11,7 @@ export interface FetchState<D = unknown> {
 	error: unknown;
 	data: D;
 	httpCode: number;
+	korrelasjonId?: string;
 }
 
 export function erGCP(): boolean {
