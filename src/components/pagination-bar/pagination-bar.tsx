@@ -1,11 +1,16 @@
 import { useSokStore } from '../../stores/sok-store';
 import { useDataFetcherStore } from '../../stores/data-fetcher-store';
 import { Label, Pagination } from '@navikt/ds-react';
-import './pagination-bar.css';
 import { StatusDropdown } from '../filters/status-dropdown/status-dropdown';
 import { BrukerFilter } from '../filters/bruker-filter/bruker-filter';
+import './pagination-bar.css';
 
-export function PaginationBar() {
+interface PaginationBarProps {
+	/** Filtera ligg på eiga filterlinje over tabellen (bak feature-toggle) i staden for i pagineringslinja */
+	medFilterlinje: boolean;
+}
+
+export function PaginationBar({ medFilterlinje }: PaginationBarProps) {
 	const { currentPage, totalPages, setCurrentPage, pageSize } = useSokStore();
 	const { brukereFetcher } = useDataFetcherStore();
 
@@ -17,30 +22,20 @@ export function PaginationBar() {
 		setCurrentPage(newPage);
 	}
 
-	// function handleSeeAllChanged() {
-	//     const toggledSeeAll = !seeAll;
-	//
-	//     if (toggledSeeAll) {
-	//         setPageSize(SEE_ALL_PAGINATION_SIZE);
-	//     } else {
-	//         setPageSize(DEFAULT_PAGINATION_SIZE);
-	//     }
-	//
-	//     setCurrentPage(1);
-	//     setSeeAll(toggledSeeAll);
-	// }
-
 	return (
-		<section title="Paginering" className="pagination-bar">
+		<section
+			title="Paginering"
+			className={medFilterlinje ? 'pagination-bar pagination-bar--med-filterlinje' : 'pagination-bar'}
+		>
 			<Label size="small" aria-live="polite">
 				Viser {totaltBrukere ? `${fraBruker}–${tilBruker}` : 0} av totalt {totaltBrukere} brukere
 			</Label>
-			{/* Vent litt med "Se Alle" funksjonen siden ABAC ikke håndterer store spørringer */}
-			{/*<PagineringKnapp onClick={handleSeeAllChanged}>*/}
-			{/*    {!seeAll ? 'Se alle' : 'Se færre'}*/}
-			{/*</PagineringKnapp>*/}
-			<BrukerFilter />
-			<StatusDropdown />
+			{!medFilterlinje && (
+				<>
+					<BrukerFilter />
+					<StatusDropdown />
+				</>
+			)}
 			<Pagination
 				size="small"
 				data-color="accent"

@@ -4,3 +4,9 @@
 	align-items: center;
 	padding: var(--ax-space-24) var(--ax-space-32) var(--ax-space-12);
 }
+
+.pagination-bar--med-filterlinje {
+	flex-wrap: wrap;
+	gap: var(--ax-space-16);
+	padding-top: var(--ax-space-16);
+}
