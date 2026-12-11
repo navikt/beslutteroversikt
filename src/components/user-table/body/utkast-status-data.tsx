@@ -1,9 +1,9 @@
 import { PersonPlusIcon } from '@navikt/aksel-icons';
 import { BodyShort, Button, ErrorMessage } from '@navikt/ds-react';
-import { lagBliBeslutterFetchInfo } from '../../../rest/api';
+import { lagBliBeslutterFetchInfo, lagOpprettEnkelttilgangFetchInfo } from '../../../rest/api';
 import { UtkastStatus } from '../../../rest/data/bruker';
 import useFetch from '../../../rest/use-fetch';
-import { FetchStatus, hasFailed, hasFinished } from '../../../rest/utils';
+import { FetchStatus, hasFailed, hasFinished, type FetchState } from '../../../rest/utils';
 import { utkaststatusTekstOgIkon } from './utkast-status-tekst-og-ikon';
 import { useNavigerTilVedtaksutkast } from '../../../hooks/use-naviger-til-vedtaksutkast';
 import { useDataFetcherStore } from '../../../stores/data-fetcher-store';
@@ -18,6 +18,8 @@ interface Props {
 	erMaskert: boolean;
 }
 
+const erBliBeslutterVellykket = (resultat: FetchState<void>) => resultat.httpCode === 200 && !hasFailed(resultat);
+
 export const UtkastStatusData = ({ status, vedtakId, fnr, veilederIdent, onBeslutterRegistrert, erMaskert }: Props) => {
 	const { unleashFeaturetoggleFetcher, innloggetVeilederFetcher } = useDataFetcherStore();
 	const visBliKvalitetssikrerKnapp = Boolean(unleashFeaturetoggleFetcher.data?.[KVALITETSSIKRERROLLE_TOGGLE]);
@@ -30,22 +32,46 @@ export const UtkastStatusData = ({ status, vedtakId, fnr, veilederIdent, onBeslu
 	);
 
 	const bliBeslutter = useFetch<void, number>(lagBliBeslutterFetchInfo);
+	const enkelttilgang = useFetch<void, string>(lagOpprettEnkelttilgangFetchInfo);
 	const navigasjon = useNavigerTilVedtaksutkast();
-	const laster = bliBeslutter.status === FetchStatus.PENDING || navigasjon.status === FetchStatus.PENDING;
-	const harFeilet = hasFinished(bliBeslutter) && (hasFailed(bliBeslutter) || bliBeslutter.httpCode !== 200);
+	const laster =
+		bliBeslutter.status === FetchStatus.PENDING ||
+		enkelttilgang.status === FetchStatus.PENDING ||
+		navigasjon.status === FetchStatus.PENDING;
+	const bleKvalitetssikrerRegistrert = hasFinished(bliBeslutter) && erBliBeslutterVellykket(bliBeslutter);
+	const bliBeslutterHarFeilet = hasFinished(bliBeslutter) && !bleKvalitetssikrerRegistrert;
+	const enkelttilgangHarFeilet = hasFailed(enkelttilgang);
+
+	const knappetekst = enkelttilgangHarFeilet ? 'Prøv igjen' : 'Bli kvalitetssikrer';
 
 	function handleOnBliBeslutterClicked() {
-		bliBeslutter.fetch(vedtakId, state => {
-			if (state.httpCode === 200 && !hasFailed(state)) {
-				onBeslutterRegistrert(vedtakId);
-				navigasjon.naviger(fnr);
+		if (enkelttilgangHarFeilet) {
+			opprettEnkelttilgangOgNaviger();
+			return;
+		}
+
+		bliBeslutter.fetch(vedtakId, resultat => {
+			if (!erBliBeslutterVellykket(resultat)) {
+				return;
 			}
+			onBeslutterRegistrert(vedtakId); // Oppdaterer lokal state
+			opprettEnkelttilgangOgNaviger();
+		});
+	}
+
+	function opprettEnkelttilgangOgNaviger() {
+		enkelttilgang.fetch(fnr, resultat => {
+			if (hasFailed(resultat)) {
+				return;
+			}
+			navigasjon.naviger(fnr);
 		});
 	}
 
 	return (
 		<span className="status">
-			{(visBliKvalitetssikrerKnapp && !erMaskert && kanBliKvalitetssikrer) || laster ? (
+			{(visBliKvalitetssikrerKnapp && !erMaskert && (kanBliKvalitetssikrer || enkelttilgangHarFeilet)) ||
+			laster ? (
 				<Button
 					size="small"
 					icon={<PersonPlusIcon />}
@@ -53,7 +79,7 @@ export const UtkastStatusData = ({ status, vedtakId, fnr, veilederIdent, onBeslu
 					disabled={laster}
 					onClick={handleOnBliBeslutterClicked}
 				>
-					Bli kvalitetssikrer
+					{knappetekst}
 				</Button>
 			) : (
 				<>
@@ -61,15 +87,21 @@ export const UtkastStatusData = ({ status, vedtakId, fnr, veilederIdent, onBeslu
 					<BodyShort size="small">{utkaststatusTekstOgIkon[status].tekst}</BodyShort>
 				</>
 			)}
-			{harFeilet && (
+			{bliBeslutterHarFeilet && (
 				<ErrorMessage as="span" size="small" role="alert">
-					Kunne ikke registrere deg som kvalitetssikrer. Prøv igjen.
+					Klarte ikke registrere deg som kvalitetssikrer. Prøv igjen.
+				</ErrorMessage>
+			)}
+			{enkelttilgangHarFeilet && (
+				<ErrorMessage as="span" size="small" role="alert">
+					Du er registrert som kvalitetssikrer, men vi klarte ikke gi deg tilgang til å se innholdet. Prøv
+					igjen.
 				</ErrorMessage>
 			)}
 			{navigasjon.harFeilet && (
 				<ErrorMessage as="span" size="small" role="alert">
-					Du er registrert som kvalitetssikrer, men vi kunne ikke åpne vedtaksutkastet. Trykk på navnet for å
-					prøve igjen.
+					Du er registrert som kvalitetssikrer, men vi klarte ikke navigere til vedtaksutkastet. Trykk på
+					navnet til brukeren for å prøve igjen.
 				</ErrorMessage>
 			)}
 		</span>

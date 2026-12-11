@@ -1,6 +1,6 @@
 import { afterAll, afterEach, assert, beforeAll, describe, expect, it, vi } from 'vitest';
 import { getResponse } from 'msw';
-import { VEILARBVEDTAKSSTOTTE_API } from '../../rest/api';
+import { lagOpprettEnkelttilgangFetchInfo, VEILARBVEDTAKSSTOTTE_API } from '../../rest/api';
 import { UtkastStatus } from '../../rest/data/bruker';
 import { innloggetVeileder } from '../data/innlogget-veileder';
 import { alleBrukere, veilarbvedtaksstotteHandlers } from './veilarbvedtaksstotte';
@@ -62,6 +62,20 @@ describe('bliBeslutter tests', () => {
 				status: UtkastStatus.KLAR_TIL_BESLUTTER
 			})
 		);
+	});
+
+	it('posts brukerId to the single-user access endpoint', async () => {
+		const { url, ...options } = lagOpprettEnkelttilgangFetchInfo('test-bruker');
+		expect(url).toBe(`${VEILARBVEDTAKSSTOTTE_API}/v1/tilgang/enkelttilgang`);
+		expect(options.method).toBe('POST');
+		expect(options.credentials).toBe('same-origin');
+		expect(new Headers(options.headers).get('Content-Type')).toBe('application/json');
+		assert(typeof options.body === 'string');
+		expect(JSON.parse(options.body)).toEqual({ brukerId: 'test-bruker' });
+
+		const response = await getResponse(veilarbvedtaksstotteHandlers, new Request(`${origin}${url}`, options));
+		expect(response?.status).toBe(200);
+		expect(await response?.text()).toBe('');
 	});
 
 	it('rejects a missing vedtakId without changing data', async () => {

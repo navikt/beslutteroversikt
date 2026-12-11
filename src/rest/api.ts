@@ -83,6 +83,16 @@ export const lagBliBeslutterFetchInfo = (vedtakId: number): FetchInfo => ({
 	url: `${VEILARBVEDTAKSSTOTTE_API}/beslutter/bliBeslutter?vedtakId=${vedtakId}`
 });
 
+export const lagOpprettEnkelttilgangFetchInfo = (fnr: string): FetchInfo => ({
+	credentials: 'same-origin',
+	method: 'POST',
+	url: `${VEILARBVEDTAKSSTOTTE_API}/v1/tilgang/enkelttilgang`,
+	headers: {
+		'Content-Type': 'application/json'
+	},
+	body: JSON.stringify({ brukerId: fnr })
+});
+
 export function sendEventTilVedtaksstotte(event: FrontendEvent) {
 	const url = `${VEILARBVEDTAKSSTOTTE_API}/logger/event`;
 	const config: RequestInit = {
