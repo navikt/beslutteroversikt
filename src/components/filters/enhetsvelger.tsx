@@ -59,14 +59,13 @@ export const Enhetsvelger = () => {
 		<Dialog
 			open={erDialogAapen}
 			onOpenChange={nyAapenTilstand => (nyAapenTilstand ? handleDialogAapnet() : handleDialogLukket())}
-			size="medium"
 		>
 			<Dialog.Trigger>
 				<Button type="button" variant="secondary-neutral" size="small" icon={<CogIcon aria-hidden="true" />}>
 					Enheter jeg kvalitetssikrer på ({antallValgte})
 				</Button>
 			</Dialog.Trigger>
-			<Dialog.Popup width="medium" closeOnOutsideClick={!lagringPaagar} initialFocusTo={comboboxRef}>
+			<Dialog.Popup closeOnOutsideClick={!lagringPaagar && !kanLagreEnhetsvalg} initialFocusTo={comboboxRef}>
 				<Dialog.Header withClosebutton={!lagringPaagar}>
 					<Dialog.Title>Enheter jeg kvalitetssikrer på</Dialog.Title>
 				</Dialog.Header>
