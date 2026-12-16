@@ -3,12 +3,7 @@ import constate from 'constate';
 import { BeslutteroversiktEnhetsvalgResponse, Enhet, LagreEnhetsvalgRequest } from '../rest/data/innlogget-veileder';
 import { UtkastStatus } from '../rest/data/bruker';
 import { OrNothing } from '../utils/types/ornothing';
-import {
-	lagHentEnheterMedUtkastFetchInfo,
-	lagLagreEnhetsvalgFetchInfo,
-	OrderByDirection,
-	OrderByField
-} from '../rest/api';
+import { lagHentEnhetsvalgFetchInfo, lagLagreEnhetsvalgFetchInfo, OrderByDirection, OrderByField } from '../rest/api';
 import { KVALITETSSIKRERROLLE_TOGGLE } from '../rest/obo-unleash';
 import { DEFAULT_PAGINATION_SIZE } from '../utils/sok-utils';
 import useFetch from '../rest/use-fetch';
@@ -62,7 +57,7 @@ export const [SokStoreProvider, useSokStore] = constate(() => {
 	const [enhetsfilter, dispatchEnhetsfilter] = useReducer(enhetsfilterReducer, initialEnhetsfilterState);
 	const [statusFilter, setStatusFilter] = useState<UtkastStatus | undefined>(storedSearch.status || undefined);
 	const [visMineBrukere, setVisMineBrukere] = useState<boolean>(storedSearch.visMineBrukere || false);
-	const enheterFetcher = useFetch<BeslutteroversiktEnhetsvalgResponse>(lagHentEnheterMedUtkastFetchInfo);
+	const enheterFetcher = useFetch<BeslutteroversiktEnhetsvalgResponse>(lagHentEnhetsvalgFetchInfo);
 	const lagreEnhetsvalgFetcher = useFetch<void, LagreEnhetsvalgRequest>(lagLagreEnhetsvalgFetchInfo);
 	const { unleashFeaturetoggleFetcher } = useDataFetcherStore();
 	const visEnhetsvelger = Boolean(unleashFeaturetoggleFetcher.data?.[KVALITETSSIKRERROLLE_TOGGLE]);
