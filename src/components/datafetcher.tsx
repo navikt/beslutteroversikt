@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
-import { Alert } from '@navikt/ds-react';
+import { InfoCard } from '@navikt/ds-react';
+import { XMarkOctagonIcon } from '@navikt/aksel-icons';
 import { useDataFetcherStore } from '../stores/data-fetcher-store';
 import { hasAnyFailed, isAnyNotStartedOrPending, isNotStarted } from '../rest/utils';
 import Spinner from './felles/spinner/spinner';
@@ -26,10 +27,12 @@ export function DataFetcher(props: { children: React.ReactNode }) {
 		return <Spinner />;
 	} else if (hasAnyFailed([innloggetVeilederFetcher, aktivEnhetFetcher, unleashFeaturetoggleFetcher])) {
 		return (
-			<Alert variant="error">
-				Vi får ikke kontakt med alle baksystemene, prøv igjen senere. Gjerne meld sak i Porten om problemet
-				varer lenge.
-			</Alert>
+			<InfoCard data-color="danger">
+				<InfoCard.Message icon={<XMarkOctagonIcon aria-hidden="true" />}>
+					Vi får ikke kontakt med alle baksystemene, prøv igjen senere. Gjerne meld sak i Porten om problemet
+					varer lenge.
+				</InfoCard.Message>
+			</InfoCard>
 		);
 	}
 

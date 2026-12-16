@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Button, Dialog, HStack, UNSAFE_Combobox, VStack } from '@navikt/ds-react';
+import { Button, Dialog, UNSAFE_Combobox, VStack } from '@navikt/ds-react';
 import { CogIcon } from '@navikt/aksel-icons';
 import type { Enhet } from '../../rest/data/innlogget-veileder';
 import { FetchStatus, hasFailed } from '../../rest/utils';
@@ -59,19 +59,24 @@ export const Enhetsvelger = () => {
 		<Dialog
 			open={erDialogAapen}
 			onOpenChange={nyAapenTilstand => (nyAapenTilstand ? handleDialogAapnet() : handleDialogLukket())}
-			size="medium"
 		>
 			<Dialog.Trigger>
-				<Button type="button" variant="secondary-neutral" size="small" icon={<CogIcon aria-hidden="true" />}>
+				<Button
+					type="button"
+					variant="secondary-neutral"
+					size="small"
+					icon={<CogIcon aria-hidden="true" />}
+					id="enhetsvelger-knapp"
+				>
 					Enheter jeg kvalitetssikrer på ({antallValgte})
 				</Button>
 			</Dialog.Trigger>
-			<Dialog.Popup width="medium" closeOnOutsideClick={!lagringPaagar} initialFocusTo={comboboxRef}>
+			<Dialog.Popup closeOnOutsideClick={!lagringPaagar && !kanLagreEnhetsvalg} initialFocusTo={comboboxRef}>
 				<Dialog.Header withClosebutton={!lagringPaagar}>
 					<Dialog.Title>Enheter jeg kvalitetssikrer på</Dialog.Title>
 				</Dialog.Header>
-				<Dialog.Body>
-					<VStack gap="space-16" className="enhetsvelger__body">
+				<VStack gap="space-16" paddingBlock="space-8" asChild>
+					<Dialog.Body>
 						<UNSAFE_Combobox
 							ref={comboboxRef}
 							label="Enheter jeg kvalitetssikrer på"
@@ -107,37 +112,34 @@ export const Enhetsvelger = () => {
 								}
 							/>
 						)}
-					</VStack>
-				</Dialog.Body>
+					</Dialog.Body>
+				</VStack>
 				<Dialog.Footer>
-					<HStack gap="space-8" wrap align="center" justify="space-between" className="enhetsvelger__footer">
-						<Button
-							type="button"
-							variant="tertiary-neutral"
-							size="small"
-							disabled={!kanNullstilleEnhetsvalg || lagringPaagar}
-							onClick={nullstillEnhetsvalg}
-						>
-							Nullstill valg
+					<Button
+						type="button"
+						variant="tertiary-neutral"
+						size="small"
+						disabled={!kanNullstilleEnhetsvalg || lagringPaagar}
+						onClick={nullstillEnhetsvalg}
+						id="enhetsvalg__nullstill-knapp"
+					>
+						Nullstill valg
+					</Button>
+					<Dialog.CloseTrigger>
+						<Button type="button" variant="secondary-neutral" size="small" disabled={lagringPaagar}>
+							Avbryt
 						</Button>
-						<HStack gap="space-8" wrap align="center">
-							<Dialog.CloseTrigger>
-								<Button type="button" variant="secondary-neutral" size="small" disabled={lagringPaagar}>
-									Avbryt
-								</Button>
-							</Dialog.CloseTrigger>
-							<Button
-								type="button"
-								variant="primary"
-								size="small"
-								disabled={!kanLagreEnhetsvalg || lagringPaagar}
-								loading={lagringPaagar}
-								onClick={handleLagre}
-							>
-								Lagre
-							</Button>
-						</HStack>
-					</HStack>
+					</Dialog.CloseTrigger>
+					<Button
+						type="button"
+						variant="primary"
+						size="small"
+						disabled={!kanLagreEnhetsvalg || lagringPaagar}
+						loading={lagringPaagar}
+						onClick={handleLagre}
+					>
+						Lagre
+					</Button>
 				</Dialog.Footer>
 			</Dialog.Popup>
 		</Dialog>

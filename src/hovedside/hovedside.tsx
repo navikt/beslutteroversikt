@@ -24,18 +24,13 @@ export const Hovedside = () => {
 					isDarkMode={isDarkMode}
 					onDarkModeChange={setIsDarkMode}
 					showDarkModeToggle={showDarkModeToggle}
-					medFilterlinje={showEnhetsvelger}
 				/>
-				{showEnhetsvelger && (
-					<section aria-label="Filter og innstillinger" className="hovedside__filterlinje">
-						<div className="hovedside__filtergruppe">
-							<BrukerFilter />
-							<StatusDropdown />
-						</div>
-						<Enhetsvelger />
-					</section>
-				)}
-				<PaginationBar medFilterlinje={showEnhetsvelger} />
+				<section title="Filter og innstillinger" id="filterlinje">
+					<BrukerFilter />
+					<StatusDropdown />
+					{showEnhetsvelger && <Enhetsvelger />}
+				</section>
+				<PaginationBar />
 				<UserTable />
 			</main>
 		</Theme>

@@ -4,11 +4,6 @@
 }
 
 .user-table-body .laster-tabelldata {
-	padding-left: calc(50% - 2rem); /* = halve tabellen minus halve breidda på loaderen som har breidd 2xl (4rem).*/
 	padding-top: var(--ax-space-48);
 	padding-bottom: var(--ax-space-48);
-}
-
-.user-table-body .info-rad {
-	padding: 0;
 }
