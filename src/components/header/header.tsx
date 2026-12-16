@@ -5,15 +5,11 @@ type HeaderProps = {
 	isDarkMode: boolean;
 	onDarkModeChange: (isDarkMode: boolean) => void;
 	showDarkModeToggle: boolean;
-	medFilterlinje: boolean;
 };
 
-export const Header = ({ isDarkMode, onDarkModeChange, showDarkModeToggle, medFilterlinje }: HeaderProps) => {
+export const Header = ({ isDarkMode, onDarkModeChange, showDarkModeToggle }: HeaderProps) => {
 	return (
-		<header
-			title={medFilterlinje ? 'Overskrift' : 'Overskrift og filtere'}
-			className={medFilterlinje ? 'header header--med-filterlinje' : 'header'}
-		>
+		<header className="header">
 			<Heading level="1" size="large">
 				Kvalitetssikring § 14 a
 			</Heading>

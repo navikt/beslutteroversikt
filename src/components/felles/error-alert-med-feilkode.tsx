@@ -36,13 +36,13 @@ export const ErrorAlertMedFeilkode = ({ tittel, feilkoder = [] }: ErrorAlertMedF
 	return (
 		<LocalAlert status="error" size="small" role="alert">
 			<LocalAlert.Header>
-				<LocalAlert.Title as="h2">{tittel}</LocalAlert.Title>
+				<LocalAlert.Title>{tittel}</LocalAlert.Title>
 			</LocalAlert.Header>
-			<LocalAlert.Content>
-				<VStack align="start" gap="space-8">
+			<VStack align="start" gap="space-8" asChild>
+				<LocalAlert.Content>
 					{feilkoder.length > 0 ? <MeldeFeilMedFeilkode feilkoder={feilkoder} /> : <MeldeFeilUtenFeilkode />}
-				</VStack>
-			</LocalAlert.Content>
+				</LocalAlert.Content>
+			</VStack>
 		</LocalAlert>
 	);
 };
