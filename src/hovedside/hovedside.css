@@ -5,18 +5,12 @@
 	background-color: var(--ax-bg-neutral-moderate);
 }
 
-.hovedside__filterlinje {
+#filterlinje {
 	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	flex-wrap: wrap;
 	gap: var(--ax-space-16);
 	padding: var(--ax-space-24) var(--ax-space-32) 0;
-}
 
-.hovedside__filtergruppe {
-	display: flex;
-	align-items: center;
-	flex-wrap: wrap;
-	gap: var(--ax-space-16);
+	> #enhetsvelger-knapp {
+		margin-left: auto;
+	}
 }
