@@ -1,9 +1,9 @@
 import { useEffect } from 'react';
 import { InfoCard } from '@navikt/ds-react';
+import { XMarkOctagonIcon } from '@navikt/aksel-icons';
 import { useDataFetcherStore } from '../stores/data-fetcher-store';
 import { hasAnyFailed, isAnyNotStartedOrPending, isNotStarted } from '../rest/utils';
 import Spinner from './felles/spinner/spinner';
-import { XMarkOctagonIcon } from '@navikt/aksel-icons';
 
 export function DataFetcher(props: { children: React.ReactNode }) {
 	const { innloggetVeilederFetcher, aktivEnhetFetcher, unleashFeaturetoggleFetcher } = useDataFetcherStore();
