@@ -1,4 +1,5 @@
-import { Alert, Table } from '@navikt/ds-react';
+import { Table, InfoCard } from '@navikt/ds-react';
+import { InformationSquareIcon } from '@navikt/aksel-icons';
 import { LasterInnholdRad } from './laster-innhold-rad';
 import { UserTableRow } from './user-table-row';
 import { InfoRad } from './info-rad';
@@ -33,7 +34,11 @@ export const UserTableBody = () => {
 		if (manglerValgteEnheter) {
 			return (
 				<InfoRad>
-					<Alert variant="info">{MANGLER_ENHETER_TEKST}</Alert>
+					<InfoCard data-color="info">
+						<InfoCard.Message icon={<InformationSquareIcon aria-hidden />}>
+							{MANGLER_ENHETER_TEKST}
+						</InfoCard.Message>
+					</InfoCard>
 				</InfoRad>
 			);
 		}
@@ -45,7 +50,11 @@ export const UserTableBody = () => {
 		if (brukere.length === 0) {
 			return (
 				<InfoRad>
-					<Alert variant="info">Fant ingen brukere</Alert>
+					<InfoCard data-color="info">
+						<InfoCard.Message icon={<InformationSquareIcon aria-hidden />}>
+							Fant ingen brukere
+						</InfoCard.Message>
+					</InfoCard>
 				</InfoRad>
 			);
 		}

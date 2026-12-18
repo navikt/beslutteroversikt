@@ -1,16 +1,9 @@
 import { useSokStore } from '../../stores/sok-store';
 import { useDataFetcherStore } from '../../stores/data-fetcher-store';
 import { Label, Pagination } from '@navikt/ds-react';
-import { StatusDropdown } from '../filters/status-dropdown/status-dropdown';
-import { BrukerFilter } from '../filters/bruker-filter/bruker-filter';
 import './pagination-bar.css';
 
-interface PaginationBarProps {
-	/** Filtera ligg på eiga filterlinje over tabellen (bak feature-toggle) i staden for i pagineringslinja */
-	medFilterlinje: boolean;
-}
-
-export function PaginationBar({ medFilterlinje }: PaginationBarProps) {
+export function PaginationBar() {
 	const { currentPage, totalPages, setCurrentPage, pageSize } = useSokStore();
 	const { brukereFetcher } = useDataFetcherStore();
 
@@ -23,19 +16,11 @@ export function PaginationBar({ medFilterlinje }: PaginationBarProps) {
 	}
 
 	return (
-		<section
-			title="Paginering"
-			className={medFilterlinje ? 'pagination-bar pagination-bar--med-filterlinje' : 'pagination-bar'}
-		>
+		<section title="Paginering" className="pagination-bar">
 			<Label size="small" aria-live="polite">
 				Viser {totaltBrukere ? `${fraBruker}–${tilBruker}` : 0} av totalt {totaltBrukere} brukere
 			</Label>
-			{!medFilterlinje && (
-				<>
-					<BrukerFilter />
-					<StatusDropdown />
-				</>
-			)}
+
 			<Pagination
 				size="small"
 				data-color="accent"

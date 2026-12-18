@@ -6,8 +6,5 @@
 	background-color: var(--ax-bg-default);
 	padding: var(--ax-space-8) var(--ax-space-32);
 	max-width: 1920px;
-}
-
-.header--med-filterlinje {
 	border-bottom: 1px solid var(--ax-border-neutral-subtle);
 }
