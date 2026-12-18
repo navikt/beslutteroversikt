@@ -61,7 +61,7 @@ export const lagHentAktivEnhetFetchInfo = (): FetchInfo => ({
 	url: `${MODIACONTEXTHOLDER_API}/context/aktivenhet`
 });
 
-export const lagHentEnheterMedUtkastFetchInfo = (): FetchInfo => ({
+export const lagHentEnhetsvalgFetchInfo = (): FetchInfo => ({
 	credentials: 'same-origin',
 	method: 'GET',
 	url: `${VEILARBVEDTAKSSTOTTE_API}/beslutteroversikt/enheter`
