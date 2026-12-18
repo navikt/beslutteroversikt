@@ -75,7 +75,7 @@ export const Enhetsvelger = () => {
 				<Dialog.Header withClosebutton={!lagringPaagar}>
 					<Dialog.Title>Enheter jeg kvalitetssikrer på</Dialog.Title>
 				</Dialog.Header>
-				<VStack gap="space-16" paddingBlock="space-8" asChild>
+				<VStack gap="space-16" paddingBlock="space-8" paddingInline="space-20 space-128" asChild>
 					<Dialog.Body>
 						<UNSAFE_Combobox
 							ref={comboboxRef}
