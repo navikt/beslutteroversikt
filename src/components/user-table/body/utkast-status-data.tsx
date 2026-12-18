@@ -49,37 +49,38 @@ export const UtkastStatusData = ({ status, vedtakId, fnr, veilederIdent, onBeslu
 
 	const visFeilmelding =
 		!feilmeldingErLukket && (bliBeslutterHarFeilet || enkelttilgangHarFeilet || navigasjon.harFeilet);
-	const knappetekst = enkelttilgangHarFeilet ? 'Prøv igjen' : 'Bli kvalitetssikrer';
 
 	function handleOnBliBeslutterClicked() {
 		setFeilmeldingErLukket(false);
 
-		if (enkelttilgangHarFeilet) {
-			opprettEnkelttilgangOgNaviger();
+		if (hasFinished(enkelttilgang) && !enkelttilgangHarFeilet) {
+			registrerBeslutterOgNaviger();
 			return;
 		}
 
+		enkelttilgang.fetch(fnr, resultat => {
+			if (hasFailed(resultat)) {
+				return;
+			}
+			registrerBeslutterOgNaviger();
+		});
+	}
+
+	function registrerBeslutterOgNaviger() {
 		bliBeslutter.fetch(vedtakId, resultat => {
 			if (!erBliBeslutterVellykket(resultat)) {
 				return;
 			}
 			onBeslutterRegistrert(vedtakId); // Oppdaterer lokal state
-			opprettEnkelttilgangOgNaviger();
-		});
-	}
-
-	function opprettEnkelttilgangOgNaviger() {
-		enkelttilgang.fetch(fnr, resultat => {
-			if (hasFailed(resultat)) {
-				return;
-			}
 			navigasjon.naviger(fnr);
 		});
 	}
 
 	return (
 		<span className="status">
-			{(visBliKvalitetssikrerKnapp && !erMaskert && (kanBliKvalitetssikrer || enkelttilgangHarFeilet)) ||
+			{(visBliKvalitetssikrerKnapp &&
+				!erMaskert &&
+				(kanBliKvalitetssikrer || enkelttilgangHarFeilet || bliBeslutterHarFeilet)) ||
 			laster ? (
 				<Button
 					ref={knappRef}
@@ -89,7 +90,7 @@ export const UtkastStatusData = ({ status, vedtakId, fnr, veilederIdent, onBeslu
 					disabled={laster}
 					onClick={handleOnBliBeslutterClicked}
 				>
-					{knappetekst}
+					Bli kvalitetssikrer
 				</Button>
 			) : (
 				<>
@@ -104,9 +105,8 @@ export const UtkastStatusData = ({ status, vedtakId, fnr, veilederIdent, onBeslu
 				tittel="Noe gikk galt"
 			>
 				<BodyShort>
+					{enkelttilgangHarFeilet && 'Klarte ikke gi deg enkelttilgang til brukeren. Prøv igjen.'}
 					{bliBeslutterHarFeilet && 'Klarte ikke registrere deg som kvalitetssikrer. Prøv igjen.'}
-					{enkelttilgangHarFeilet &&
-						'Du er registrert som kvalitetssikrer, men vi klarte ikke gi deg tilgang til å se innholdet. Prøv igjen.'}
 					{navigasjon.harFeilet &&
 						'Du er registrert som kvalitetssikrer, men vi klarte ikke navigere til vedtaksutkastet. Trykk på navnet til brukeren for å prøve igjen.'}
 				</BodyShort>

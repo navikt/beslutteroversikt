@@ -1,22 +1,15 @@
-import { Children, isValidElement, type ReactNode } from 'react';
-import { Button } from '@navikt/ds-react';
-import { assert, beforeEach, describe, expect, it, vi } from 'vitest';
+// @vitest-environment jsdom
+
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { UtkastStatus } from '../../../rest/data/bruker';
-import { FetchStatus, type FetchState } from '../../../rest/utils';
+import { FetchStatus } from '../../../rest/utils';
+import { lagBliBeslutterFetchInfo, lagOpprettEnkelttilgangFetchInfo } from '../../../rest/api';
 
 const mocks = vi.hoisted(() => ({
-	assignment: vi.fn<(id: number, onFinished: (state: FetchState<void>) => void) => void>(),
-	access: vi.fn<(fnr: string, onFinished: (state: FetchState<void>) => void) => void>(),
-	accessState: vi.fn<() => FetchState<void>>(),
+	fetch: vi.fn<typeof fetch>(),
 	naviger: vi.fn(),
 	onBeslutterRegistrert: vi.fn()
-}));
-
-vi.mock('../../../rest/use-fetch', () => ({
-	default: (createFetchInfo: { name: string }) =>
-		createFetchInfo.name === 'lagBliBeslutterFetchInfo'
-			? { status: FetchStatus.NOT_STARTED, error: null, httpCode: -1, fetch: mocks.assignment }
-			: { ...mocks.accessState(), fetch: mocks.access }
 }));
 
 vi.mock('../../../hooks/use-naviger-til-vedtaksutkast', () => ({
@@ -38,70 +31,92 @@ vi.mock('../../../stores/data-fetcher-store', () => ({
 
 import { UtkastStatusData } from './utkast-status-data';
 
-const finished = (httpCode: number): FetchState<void> => ({
-	status: FetchStatus.FINISHED,
-	data: undefined,
-	error: null,
-	httpCode
-});
-
+const fnr = 'test-bruker';
+const vedtakId = 123;
 const props = {
 	status: UtkastStatus.TRENGER_BESLUTTER,
-	vedtakId: 123,
-	fnr: 'test-bruker',
+	vedtakId,
+	fnr,
 	veilederIdent: 'B123456',
 	onBeslutterRegistrert: mocks.onBeslutterRegistrert,
 	erMaskert: false
 };
 
-function buttonFor(status: UtkastStatus) {
-	const children = Children.toArray(UtkastStatusData({ ...props, status }).props.children);
-	const button = children.find(child => isValidElement(child) && child.type === Button);
-	assert(isValidElement<{ onClick: () => void; children: ReactNode }>(button));
-	return button;
-}
+const response = (status: number) => new Response(null, { status });
+const accessUrl = lagOpprettEnkelttilgangFetchInfo(fnr).url;
+const assignmentUrl = lagBliBeslutterFetchInfo(vedtakId).url;
 
 beforeEach(() => {
-	vi.clearAllMocks();
-	mocks.accessState.mockReturnValue({
-		status: FetchStatus.NOT_STARTED,
-		data: undefined,
-		error: null,
-		httpCode: -1
-	});
+	mocks.fetch.mockReset();
+	mocks.naviger.mockReset();
+	mocks.onBeslutterRegistrert.mockReset();
+	vi.stubGlobal('fetch', mocks.fetch);
+});
+
+afterEach(() => {
+	cleanup();
+	vi.unstubAllGlobals();
 });
 
 describe('Bli kvalitetssikrer', () => {
-	it('retries failed access without assigning again, then navigates', () => {
-		buttonFor(UtkastStatus.TRENGER_BESLUTTER).props.onClick();
-		expect(mocks.assignment).toHaveBeenCalledWith(123, expect.any(Function));
-		expect(mocks.access).not.toHaveBeenCalled();
+	it('requests access before assigning and navigating', async () => {
+		const access = Promise.withResolvers<Response>();
+		mocks.fetch.mockReturnValueOnce(access.promise).mockResolvedValueOnce(response(200));
+		render(<UtkastStatusData {...props} />);
 
-		mocks.assignment.mock.calls[0][1](finished(200));
-		expect(mocks.onBeslutterRegistrert).toHaveBeenCalledWith(123);
-		expect(mocks.access).toHaveBeenCalledWith('test-bruker', expect.any(Function));
+		fireEvent.click(screen.getByRole('button', { name: 'Bli kvalitetssikrer' }));
+		expect(mocks.fetch.mock.calls.map(([url]) => url)).toEqual([accessUrl]);
+		expect(mocks.onBeslutterRegistrert).not.toHaveBeenCalled();
 		expect(mocks.naviger).not.toHaveBeenCalled();
 
-		mocks.access.mock.calls[0][1](finished(403));
-		expect(mocks.naviger).not.toHaveBeenCalled();
-		mocks.accessState.mockReturnValue(finished(403));
-
-		const retryButton = buttonFor(UtkastStatus.KLAR_TIL_BESLUTTER);
-		expect(retryButton.props.children).toBe('Prøv igjen');
-		retryButton.props.onClick();
-		expect(mocks.assignment).toHaveBeenCalledTimes(1);
-		expect(mocks.access).toHaveBeenCalledTimes(2);
-
-		mocks.access.mock.calls[1][1](finished(200));
-		expect(mocks.naviger).toHaveBeenCalledWith('test-bruker');
+		await act(async () => access.resolve(response(200)));
+		await waitFor(() => expect(mocks.naviger).toHaveBeenCalledWith(fnr));
+		expect(mocks.fetch.mock.calls.map(([url]) => url)).toEqual([accessUrl, assignmentUrl]);
+		expect(mocks.onBeslutterRegistrert).toHaveBeenCalledOnce();
+		expect(mocks.onBeslutterRegistrert).toHaveBeenCalledWith(vedtakId);
 	});
 
-	it('does not request access when assignment fails', () => {
-		buttonFor(UtkastStatus.TRENGER_BESLUTTER).props.onClick();
-		mocks.assignment.mock.calls[0][1](finished(500));
+	it('shows an error and retries access before assigning', async () => {
+		mocks.fetch
+			.mockResolvedValueOnce(response(403))
+			.mockResolvedValueOnce(response(200))
+			.mockResolvedValueOnce(response(200));
+		render(<UtkastStatusData {...props} />);
 
-		expect(mocks.onBeslutterRegistrert).not.toHaveBeenCalled();
-		expect(mocks.access).not.toHaveBeenCalled();
+		fireEvent.click(screen.getByRole('button', { name: 'Bli kvalitetssikrer' }));
+		const dialog = await screen.findByRole('alertdialog');
+		expect(within(dialog).getByText('Klarte ikke gi deg enkelttilgang til brukeren. Prøv igjen.')).toBeTruthy();
+		expect(mocks.fetch.mock.calls.map(([url]) => url)).toEqual([accessUrl]);
 		expect(mocks.naviger).not.toHaveBeenCalled();
+
+		fireEvent.click(within(dialog).getByText('Lukk', { selector: 'span' }));
+		await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
+		fireEvent.click(screen.getByRole('button', { name: 'Bli kvalitetssikrer' }));
+
+		await waitFor(() => expect(mocks.naviger).toHaveBeenCalledWith(fnr));
+		expect(mocks.fetch.mock.calls.map(([url]) => url)).toEqual([accessUrl, accessUrl, assignmentUrl]);
+		expect(mocks.onBeslutterRegistrert).toHaveBeenCalledWith(vedtakId);
+	});
+
+	it.each([500, 201])('retries failed assignment (%s) without requesting access again', async status => {
+		mocks.fetch
+			.mockResolvedValueOnce(response(200))
+			.mockResolvedValueOnce(response(status))
+			.mockResolvedValueOnce(response(200));
+		render(<UtkastStatusData {...props} />);
+
+		fireEvent.click(screen.getByRole('button', { name: 'Bli kvalitetssikrer' }));
+		const dialog = await screen.findByRole('alertdialog');
+		expect(within(dialog).getByText('Klarte ikke registrere deg som kvalitetssikrer. Prøv igjen.')).toBeTruthy();
+		expect(mocks.onBeslutterRegistrert).not.toHaveBeenCalled();
+		expect(mocks.naviger).not.toHaveBeenCalled();
+
+		fireEvent.click(within(dialog).getByText('Lukk', { selector: 'span' }));
+		await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
+		fireEvent.click(screen.getByRole('button', { name: 'Bli kvalitetssikrer' }));
+
+		await waitFor(() => expect(mocks.naviger).toHaveBeenCalledWith(fnr));
+		expect(mocks.fetch.mock.calls.map(([url]) => url)).toEqual([accessUrl, assignmentUrl, assignmentUrl]);
+		expect(mocks.onBeslutterRegistrert).toHaveBeenCalledWith(vedtakId);
 	});
 });
